@@ -1,0 +1,38 @@
+name: Cypress - atividade TQS
+
+on:
+  push:
+    branches: [atividade-cypress]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm install --no-save --package-lock=false cypress@15
+      - name: Iniciar demonstracao e executar Cypress
+        run: |
+          node servidor-local.cjs &
+          for i in {1..20}; do
+            curl -fsS http://localhost:4173/ > /dev/null && break
+            sleep 1
+          done
+          npx cypress run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-cypress
+          path: |
+            cypress/screenshots
+            cypress/videos
+          if-no-files-found: ignore
