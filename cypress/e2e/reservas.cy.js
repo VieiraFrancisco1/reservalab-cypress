@@ -20,7 +20,10 @@ function entrar(mobile = false) {
   cy.tick(2500);
   cy.get('#reservalab-splash').should('not.exist');
   cy.get('#demo-profile').select('ana');
-  cy.get('#login-form button[type="submit"]').click();
+  cy.wait(3000);
+
+cy.get('#login-form button[type="submit"]').click();
+cy.wait(3000);
   cy.get('.calendar-grid').should('be.visible');
   if (mobile) {
     cy.get('.calendar-mobile-days').should('be.visible');
@@ -31,13 +34,17 @@ function entrar(mobile = false) {
 
 function reservar(disciplina, turma) {
   cy.get(horario()).should('be.visible').click();
+  cy.wait(3000)
   cy.get('#booking-form').should('be.visible');
   cy.get('#booking-subject').type(disciplina);
+  cy.wait(3000)
   cy.get('#booking-classGroup').type(turma);
+  cy.wait(3000)
   cy.contains('#booking-form button', 'Reservar horário').click();
   cy.get('#toast').should('contain.text', 'Reserva confirmada.');
   cy.get(horario()).should('not.exist');
   cy.get('td.calendar-selected').contains(disciplina).should('be.visible');
+  cy.wait(3000)
 }
 
 function conferirReservas(quantidade) {
