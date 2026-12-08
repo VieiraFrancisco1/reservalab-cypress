@@ -64,8 +64,8 @@ A branch `main` guarda a versão estável. O GitHub Actions verifica a sintaxe e
 Usamos a demonstração local, com a professora fictícia Ana Costa e agenda vazia no início de cada teste. Não usamos o banco de dados institucional.
 
 ```powershell
-git clone --branch atividade-cypress https://github.com/VieiraFrancisco1/reservalab.git
-cd reservalab
+git clone https://github.com/VieiraFrancisco1/reservalab-cypress.git
+cd reservalab-cypress
 npm ci
 npm install --no-save --package-lock=false cypress@15
 node servidor-local.cjs
@@ -84,6 +84,10 @@ npx cypress run
 npm run check
 npm test
 ```
+
+### Histórico da execução
+
+Na primeira execução automatizada, no repositório original, cinco testes passaram e o CT04 falhou porque o título da agenda é ocultado intencionalmente no layout mobile. Corrigimos o teste para verificar a agenda e os controles visíveis no celular, sem eliminar a reserva e suas asserções. A nova execução será registrada após a confirmação dos resultados. [Log da primeira execução](https://github.com/VieiraFrancisco1/reservalab/actions/runs/48175752188).
 
 ### Plano de testes e rastreabilidade
 
@@ -117,13 +121,13 @@ Documentação oficial consultada:
 
 ### Parecer de homologação
 
-**NO-GO provisório para liberação desta versão acadêmica.** Ainda não há evidência da execução E2E. Não foi constatada uma falha crítica de produção; a decisão final fica pendente dos resultados dos seis cenários, das verificações de regressão e da validação do ambiente alvo. Se todos passarem, registrar GO para o escopo da demonstração local. O ambiente institucional não foi homologado por estes testes.
+**NO-GO provisório para liberação desta versão acadêmica.** A primeira execução E2E teve uma falha no teste mobile; o reteste ainda não foi confirmado. Não foi constatada uma falha crítica de produção; a decisão final fica pendente dos resultados dos seis cenários, das verificações de regressão e da validação do ambiente alvo. Se todos passarem, registrar GO para o escopo da demonstração local. O ambiente institucional não foi homologado por estes testes.
 
 | Verificação | Resultado |
 | --- | --- |
-| Cypress CT01–CT06 | Pendente de execução |
-| npm run check | Pendente |
-| npm test | Pendente |
+| Cypress CT01–CT06 | Primeira execução: 5 aprovados, 1 reprovado; reteste pendente |
+| npm run check | Aprovado na primeira execução |
+| npm test | Aprovado na primeira execução |
 
 As capturas e os vídeos ficam nas pastas `cypress/screenshots` e `cypress/videos`. Guardar as evidências antes de uma nova execução. Não incluir credenciais ou dados de usuários reais.
 
