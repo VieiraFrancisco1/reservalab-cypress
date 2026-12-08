@@ -1,58 +1,8 @@
-# ReservaLab
+# ReservaLab — Testes E2E com Cypress
 
-Sistema de reservas dos três laboratórios do IFCE — Campus Boa Viagem.
+Cópia acadêmica do ReservaLab, sistema de reservas dos laboratórios do IFCE — Campus Boa Viagem. O [repositório original](https://github.com/VieiraFrancisco1/reservalab) mantém os créditos e o histórico do projeto. Esta cópia é destinada aos testes de TQS, sem publicação no ambiente institucional.
 
-[Site oficial](https://reservalab-ifce.web.app/) · [Protótipo no Figma](https://www.figma.com/design/H3irZVhZBTx4tlFAi6vWiq)
-
-## Funcionalidades
-
-- Agenda semanal por laboratório, com horários disponíveis, reservados e encerrados.
-- Acesso institucional por e-mail e senha, com permissões de docente e coordenação.
-- Reservas em nome próprio ou, pela coordenação, para outros docentes, inclusive séries semanais.
-- Cadastro de docentes, vínculos de disciplinas e turmas, horários e semanas liberadas.
-- Filtros de reservas por laboratório, dia e, para a coordenação, professor.
-- Personalização de cores, perfil e foto; interface responsiva.
-
-A versão institucional usa o Firebase Authentication e o Firestore. A API roda no Vercel e valida as permissões antes de acessar o banco. As regras do Firestore bloqueiam o acesso direto do navegador. A demonstração local usa perfis fictícios e armazenamento do navegador.
-
-## Estrutura
-
-| Pasta / arquivo | Finalidade |
-| --- | --- |
-| `dist/` | Interface, agenda, autenticação e imagens |
-| `api/` | Rotas da API |
-| `server/` | Regras da API, permissões e integração com Firebase |
-| `tests/` | Testes automatizados |
-| `firebase.json`, `firestore.rules` | Configuração de hospedagem e regras |
-
-## Desenvolvimento
-
-Com Node.js 24, instale as dependências e execute os testes:
-
-```bash
-npm ci
-npm run check
-npm test
-npx http-server dist -p 4173
-```
-
-Acesse http://localhost:4173 para a demonstração. O ambiente institucional exige uma conta autorizada e os serviços configurados.
-
-## Publicação
-
-O site oficial é hospedado no projeto Firebase `reservalabb`, no endereço `reservalab-ifce.web.app`. A API institucional usa o projeto Vercel `reservalab-ifce-bv`.
-
-A publicação da interface, quando autorizada, utiliza:
-
-```bash
-npx firebase-tools deploy --only hosting --project reservalabb
-npx firebase-tools hosting:clone reservalabb:live reservalab-ifce:live --project reservalabb
-```
-
-As credenciais e a identidade de serviço são configuradas fora do repositório. Não versionar tokens, chaves privadas, arquivos .env ou dados reais de usuários.
-
-A branch `main` guarda a versão estável. O GitHub Actions verifica a sintaxe e roda os testes em cada pull request antes da integração.
-
+Requisitos: Git, Node.js 24 e npm. A pasta `dist/` contém a interface, `tests/` contém os testes originais e `cypress/e2e/` contém os testes de ponta a ponta.
 
 ## Atividade de TQS — Testes E2E com Cypress
 
@@ -87,7 +37,7 @@ npm test
 
 ### Histórico da execução
 
-Na primeira execução automatizada, no repositório original, cinco testes passaram e o CT04 falhou porque o título da agenda é ocultado intencionalmente no layout mobile. Corrigimos o teste para verificar a agenda e os controles visíveis no celular, sem eliminar a reserva e suas asserções. A nova execução será registrada após a confirmação dos resultados. [Log da primeira execução](https://github.com/VieiraFrancisco1/reservalab/actions/runs/48175752188).
+Na primeira execução automatizada, no repositório original, cinco testes passaram e o CT04 falhou porque o título da agenda é ocultado intencionalmente no layout mobile. Corrigimos o teste para verificar a agenda e os controles visíveis no celular, sem eliminar a reserva e suas asserções. Após o ajuste, os seis testes passaram no GitHub Actions e também na execução local pelo Chrome, em 08/12/2026. [Log da primeira execução](https://github.com/VieiraFrancisco1/reservalab/actions/runs/48175752188).
 
 ### Plano de testes e rastreabilidade
 
@@ -116,18 +66,20 @@ Documentação oficial consultada:
 **Severidade proposta:** média (problema visual; a regra de negócio impede gravar um horário vencido).  
 **Passos:** entrar antes das 13h; abrir a reserva das 13h; avançar o relógio em 60 segundos; tentar confirmar; fechar o formulário.  
 **Esperado:** o horário deve aparecer como Encerrado imediatamente.  
-**Obtido na inspeção do código:** a atualização periódica é ignorada enquanto o modal está aberto e o fechamento original não renderiza novamente a agenda. O cenário CT06 verifica esse comportamento. A reprodução no navegador ainda precisa ser confirmada.  
-**Melhoria implementada na branch:** atualizar a agenda ao fechar um formulário cujo horário já começou. A versão oficial não foi alterada.
+**Obtido na inspeção do código:** a atualização periódica é ignorada enquanto o modal está aberto e o fechamento original não renderiza novamente a agenda. O cenário CT06 verifica esse comportamento. O teste de regressão CT06 passou com a correção; não foi executado no navegador antes da correção, portanto o defeito original foi identificado por inspeção do código.  
+**Melhoria implementada nesta versão acadêmica:** atualizar a agenda ao fechar um formulário cujo horário já começou. A versão oficial não foi alterada.
 
 ### Parecer de homologação
 
-**NO-GO provisório para liberação desta versão acadêmica.** A primeira execução E2E teve uma falha no teste mobile; o reteste ainda não foi confirmado. Não foi constatada uma falha crítica de produção; a decisão final fica pendente dos resultados dos seis cenários, das verificações de regressão e da validação do ambiente alvo. Se todos passarem, registrar GO para o escopo da demonstração local. O ambiente institucional não foi homologado por estes testes.
+**GO para a versão de demonstração local.** Os seis cenários E2E passaram após a correção do teste mobile, tanto no GitHub Actions quanto no Chrome local. A verificação de sintaxe e os testes originais também passaram no GitHub Actions. O fluxo de reserva, a regra de bloqueio de horários iniciados, a navegação e o uso em resolução mobile foram validados. Este parecer não se estende à versão institucional nem à integração com o Firebase, que não foram testadas nesta atividade.
 
 | Verificação | Resultado |
 | --- | --- |
-| Cypress CT01–CT06 | Primeira execução: 5 aprovados, 1 reprovado; reteste pendente |
-| npm run check | Aprovado na primeira execução |
-| npm test | Aprovado na primeira execução |
+| Cypress CT01–CT06 | 6 aprovados, 0 reprovados (GitHub Actions e Chrome local) |
+| npm run check | Aprovado no GitHub Actions |
+| npm test | Aprovado no GitHub Actions |
+
+Evidências: [execução aprovada no GitHub Actions](https://github.com/VieiraFrancisco1/reservalab-cypress/actions/runs/48177337101), em 08/12/2026. A execução local no Chrome mostrou seis testes aprovados em cerca de 12 segundos.
 
 As capturas e os vídeos ficam nas pastas `cypress/screenshots` e `cypress/videos`. Guardar as evidências antes de uma nova execução. Não incluir credenciais ou dados de usuários reais.
 
