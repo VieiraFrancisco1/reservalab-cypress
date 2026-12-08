@@ -21,7 +21,12 @@ function entrar(mobile = false) {
   cy.get('#reservalab-splash').should('not.exist');
   cy.get('#demo-profile').select('ana');
   cy.get('#login-form button[type="submit"]').click();
-  cy.contains('h1', 'Agenda semanal').should('be.visible');
+  cy.get('.calendar-grid').should('be.visible');
+  if (mobile) {
+    cy.get('.calendar-mobile-days').should('be.visible');
+  } else {
+    cy.contains('h1', 'Agenda semanal').should('be.visible');
+  }
 }
 
 function reservar(disciplina, turma) {
