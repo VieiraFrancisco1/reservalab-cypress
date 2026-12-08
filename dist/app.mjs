@@ -76,7 +76,13 @@ function disposeModalProfile() {
   disposeProfile?.();
   disposeProfile = null;
 }
-function closeModal() { disposeModalProfile(); modal.close(); bookingContext = null; }
+function closeModal() {
+  const horarioEncerrado = bookingContext && isPast(bookingContext.date, bookingContext.slot);
+  disposeModalProfile();
+  modal.close();
+  bookingContext = null;
+  if (horarioEncerrado && currentUser) render();
+}
 function showModal(html, large = false) {
   disposeModalProfile();
   if (modal.open) modal.close();
